@@ -1,0 +1,51 @@
+name: 'Permission Drift Guard for Claude Code'
+description: 'Flags pull request changes that loosen Claude Code permissions: broad allow rules, removed deny rules, bypass mode, unpinned MCP servers, risky hooks, plaintext secrets.'
+author: 'Loupe & Lettres (built with AI assistance)'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  base-ref:
+    description: 'Base revision to compare against. Defaults to the pull request base commit.'
+    required: false
+    default: ${{ github.event.pull_request.base.sha }}
+  head-ref:
+    description: 'Head revision to check. Defaults to the checked out commit (HEAD).'
+    required: false
+    default: 'HEAD'
+  fail-on:
+    description: 'Lowest severity that fails the job: low, medium, high, critical or none.'
+    required: false
+    default: 'high'
+  mode:
+    description: 'diff (default) compares base and head. full checks every settings file at head, off by default.'
+    required: false
+    default: 'diff'
+  rules-file:
+    description: 'Optional JSON file with extra rules or severity overrides (same shape as rules.json).'
+    required: false
+    default: ''
+  working-directory:
+    description: 'Directory of the checked out repository.'
+    required: false
+    default: '.'
+outputs:
+  findings-count:
+    description: 'Number of findings.'
+    value: ${{ steps.guard.outputs.findings-count }}
+  highest-severity:
+    description: 'Highest severity found, or none.'
+    value: ${{ steps.guard.outputs.highest-severity }}
+runs:
+  using: 'composite'
+  steps:
+    - id: guard
+      shell: bash
+      env:
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_HEAD_REF: ${{ inputs.head-ref }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_RULES_FILE: ${{ inputs.rules-file }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+      run: python3 "${{ github.action_path }}/drift_guard.py"
