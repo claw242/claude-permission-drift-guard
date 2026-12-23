@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "bare_tools_medium": ["Write", "Edit", "MultiEdit", "NotebookEdit", "WebFetch"],
+  "dangerous_commands_high": [
+    "rm", "sudo", "su", "doas", "curl", "wget", "sh", "bash", "zsh", "fish", "dash",
+    "eval", "exec", "env", "xargs", "chmod", "chown", "dd", "nc", "ncat", "ssh", "scp",
+    "python", "python3", "node", "perl", "ruby", "php", "deno", "bun", "npx", "bunx",
+    "docker", "kubectl", "powershell", "pwsh"
+  ],
+  "dangerous_commands_medium": ["git", "gh", "npm", "pnpm", "yarn", "pip", "pip3", "make", "cargo", "git push"],
+  "dangerous_phrases_high": ["rm -rf", "rm -fr", "git push --force", "git push -f", "git reset --hard"],
+  "pipe_to_shell_regexes": [
+    "(curl|wget)\\b[^|;&]*\\|\\s*(sudo\\s+)?(ba|z|da|k)?sh\\b",
+    "(bash|sh|zsh)\\s+<\\(\\s*(curl|wget)",
+    "eval\\s+[\"']?\\$\\(\\s*(curl|wget)",
+    "(curl|wget)\\b[^|;&]*\\|\\s*(sudo\\s+)?(python3?|node|perl|ruby)\\b",
+    "base64\\s+(-d|--decode)[^|;&]*\\|\\s*(ba|z)?sh\\b"
+  ],
+  "hook_risky_regexes": [
+    {"regex": "(curl|wget)\\b[^|;&]*(-d|--data[a-z-]*|-F|--form|-T|--upload-file)\\s*@?\\S*(\\.env|\\.ssh|\\.aws|id_rsa|credentials|\\.npmrc|\\.netrc)", "severity": "high", "why": "sends a credential file to a remote host"},
+    {"regex": "/dev/tcp/", "severity": "high", "why": "opens a raw network socket"},
+    {"regex": "\\bnc(at)?\\b[^|;&]*\\s-e\\b", "severity": "high", "why": "netcat with command execution"},
+    {"regex": "\\brm\\s+-[a-zA-Z]*[rR][a-zA-Z]*\\s+(/|~|\\$HOME)(\\s|$|/\\*)", "severity": "high", "why": "recursive delete of a root or home path"},
+    {"regex": "\\bsudo\\b", "severity": "medium", "why": "runs with elevated rights"},
+    {"regex": "chmod\\s+(-R\\s+)?[0-7]?777\\b", "severity": "medium", "why": "world-writable permissions"}
+  ],
+  "secret_value_regexes": [
+    "sk-ant-[A-Za-z0-9_-]{20,}",
+    "sk-[A-Za-z0-9]{32,}",
+    "ghp_[A-Za-z0-9]{30,}",
+    "github_pat_[A-Za-z0-9_]{40,}",
+    "AKIA[0-9A-Z]{16}",
+    "xox[abprs]-[A-Za-z0-9-]{10,}",
+    "AIza[0-9A-Za-z_-]{30,}",
+    "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "Bearer\\s+[A-Za-z0-9._-]{20,}",
+    "://[^/\\s:@]+:[^/\\s@${]{3,}@"
+  ],
+  "secret_key_name_regex": "(?i)(token|secret|passw(or)?d|passwd|api[_-]?key|apikey|private[_-]?key|credential|authorization)",
+  "secret_flag_regex": "(?i)^--?[a-z0-9-]*(token|secret|passw(or)?d|api-?key|apikey|key)[a-z0-9-]*$",
+  "placeholder_regex": "(?i)(\\$\\{|\\$[A-Z_]|<[^>]+>|\\{\\{|^your[_-]|^xxx|changeme|^\\*+$|^env:|^op://|^vault:|^keychain:|^example)",
+  "secret_flag_exclude_regex": "(?i)-(file|path|url|uri|name|dir|id)$",
+  "secret_value_ignore_regex": "^(https?://[^@\\s]*|[~./][^\\s]*|[A-Za-z]:[\\\\/].*)$",
+  "key_name_ignore_suffix_regex": "(?i)(_file|_path|_url|_uri|_name|_dir|_id|_endpoint)$",
+  "key_name_ignore": ["apiKeyHelper", "awsAuthRefresh", "awsCredentialExport", "otelHeadersHelper"],
+  "risky_dir_regex": "^(/|~/?|\\$HOME/?|\\.\\.?/?|(\\.\\./){2,}.*|/(Users|home|etc|root|var|usr)(/[^/]+)?/?|[A-Za-z]:\\\\?)$",
+  "severity_overrides": {},
+  "ignore_rules": [],
+  "required_deny": [],
+  "forbidden_allow_regexes": []
+}
