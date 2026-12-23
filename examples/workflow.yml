@@ -1,0 +1,19 @@
+# Copy to .github/workflows/claude-permission-drift.yml in your repository.
+name: Claude Code permission drift
+on:
+  pull_request:
+    paths:
+      - '.claude/**'
+      - '.mcp.json'
+permissions:
+  contents: read
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: claw242/claude-permission-drift-guard@main
+        with:
+          fail-on: high
